@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGL Drawing App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        
+        #container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        #controls {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        
+        canvas {
+            border: 2px solid #333;
+            background-color: black;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            cursor: crosshair;
+            display: block;
+            width: 600px;
+            height: 600px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        input[type="checkbox"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .slider-value {
+            display: inline-block;
+            width: 40px;
+            text-align: right;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        button {
+            padding: 10px 15px;
+            margin: 5px 5px 5px 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        button.shape-btn {
+            background-color: #e0e0e0;
+        }
+        
+        button.shape-btn.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        button.shape-btn:hover {
+            background-color: #d0d0d0;
+        }
+        
+        button.shape-btn.active:hover {
+            background-color: #45a049;
+        }
+        
+        #clearBtn {
+            background-color: #f44336;
+            color: white;
+            width: 100%;
+        }
+        
+        #clearBtn:hover {
+            background-color: #da190b;
+        }
+        
+        #undoBtn {
+            background-color: #FF9800;
+            color: white;
+            width: 100%;
+        }
+        
+        #undoBtn:hover {
+            background-color: #e68900;
+        }
+        
+        #undoBtn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .color-preview {
+            width: 100%;
+            height: 40px;
+            border: 2px solid #333;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>WebGL Drawing Application</h1>
+    
+    <div id="container">
+        <canvas id="webgl" width="600" height="600"></canvas>
+        
+        <div id="controls">
+            <div class="control-group">
+                <h3>Shape Type</h3>
+                <button id="pointBtn" class="shape-btn active">Point</button>
+                <button id="triangleBtn" class="shape-btn">Triangle</button>
+                <button id="circleBtn" class="shape-btn">Circle</button>
+                <div id="triangleStatus" style="margin-top: 10px; font-size: 12px; color: #666; display: none;">
+                    Click 3 points to create a triangle
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>Color (RGB)</h3>
+                <label>Red: <span id="redValue" class="slider-value">100</span></label>
+                <input type="range" id="redSlider" min="0" max="100" value="100">
+                
+                <label>Green: <span id="greenValue" class="slider-value">0</span></label>
+                <input type="range" id="greenSlider" min="0" max="100" value="0">
+                
+                <label>Blue: <span id="blueValue" class="slider-value">0</span></label>
+                <input type="range" id="blueSlider" min="0" max="100" value="0">
+                
+                <div id="colorPreview" class="color-preview"></div>
+            </div>
+            
+            <div class="control-group">
+                <h3>Size</h3>
+                <label>Point/Shape Size: <span id="sizeValue" class="slider-value">10</span></label>
+                <input type="range" id="sizeSlider" min="5" max="50" value="10">
+            </div>
+            
+            <div class="control-group">
+                <h3>Circle Segments</h3>
+                <label>Segments: <span id="segmentsValue" class="slider-value">10</span></label>
+                <input type="range" id="segmentsSlider" min="3" max="50" value="10">
+            </div>
+            
+            <div class="control-group">
+                <h3>Grid</h3>
+                <label>
+                    <input type="checkbox" id="gridToggle"> Show Grid
+                </label>
+                <br>
+                <label style="margin-top: 8px; display: inline-block;">
+                    <input type="checkbox" id="snapToggle"> Snap to Grid
+                </label>
+                <br>
+                <label style="margin-top: 12px;">Grid Size: <span id="gridSizeValue" class="slider-value">20</span></label>
+                <input type="range" id="gridSizeSlider" min="5" max="50" value="20">
+            </div>
+            
+            <div class="control-group">
+                <button id="clearBtn">Clear Canvas</button>
+                <button id="undoBtn" style="background-color: #FF9800; color: white; width: 100%; margin-top: 10px;">Undo</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="Point.js"></script>
+    <script src="Triangle.js"></script>
+    <script src="Circle.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
